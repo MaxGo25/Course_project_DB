@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Усі таблиці бази даних (10)</h2>
+
+<div class="row g-3">
+    {% for tbl_key, tbl_info in all_tables.items() %}
+    <div class="col-md-4 col-lg-3">
+        <div class="card-box h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fs-4 text-primary"><i class="bi {{ tbl_info.icon }}"></i></span>
+                    <span class="badge bg-light text-dark border">{{ counts[tbl_key] }} записів</span>
+                </div>
+                <h6 class="fw-bold mb-1">{{ tbl_info.title }}</h6>
+                <div class="text-muted small mb-3"><code>{{ tbl_key }}</code></div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('table_view', table_name=tbl_key) }}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                    Відкрити
+                </a>
+                <a href="{{ url_for('add_record', table_name=tbl_key) }}" class="btn btn-primary btn-sm" title="Додати запис">
+                    <i class="bi bi-plus-lg"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-house-door-fill text-primary me-2"></i>Головна</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card blue">
+            <div class="fs-3 text-primary mb-1"><i class="bi bi-box-seam"></i></div>
+            <div class="text-muted small">Всього перевезень</div>
+            <div class="fs-2 fw-bold text-primary">{{ shipments_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card green">
+            <div class="fs-3 text-success mb-1"><i class="bi bi-people-fill"></i></div>
+            <div class="text-muted small">Клієнтів</div>
+            <div class="fs-2 fw-bold text-success">{{ customers_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card yellow">
+            <div class="fs-3 text-warning mb-1"><i class="bi bi-truck"></i></div>
+            <div class="text-muted small">Транспорт</div>
+            <div class="fs-2 fw-bold text-warning">{{ vehicles_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card cyan">
+            <div class="fs-3 text-info mb-1"><i class="bi bi-bar-chart-fill"></i></div>
+            <div class="text-muted small mb-2">Звіти та Аналітика</div>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{{ url_for('reports') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-graph-up"></i> Звіти
+                </a>
+                <a href="{{ url_for('tables_hub') }}" class="btn btn-secondary btn-sm">
+                    <i class="bi bi-table"></i> Таблиці
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-2">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-grid-3x3-gap me-1"></i> Швидкий доступ</h6>
+            <div class="list-group list-group-flush small">
+                <a href="{{ url_for('table_view', table_name='customers') }}" class="list-group-item list-group-item-action px-1 text-primary">
+                    <i class="bi bi-people me-1"></i>Клієнти
+                </a>
+                <a href="{{ url_for('table_view', table_name='vehicles') }}" class="list-group-item list-group-item-action px-1 text-warning">
+                    <i class="bi bi-truck me-1"></i>Транспорт
+                </a>
+                <a href="{{ url_for('table_view', table_name='shipments') }}" class="list-group-item list-group-item-action px-1 text-success">
+                    <i class="bi bi-box-seam me-1"></i>Перевезення
+                </a>
+                <a href="{{ url_for('table_view', table_name='payments') }}" class="list-group-item list-group-item-action px-1 text-info">
+                    <i class="bi bi-credit-card me-1"></i>Платежі
+                </a>
+                <a href="{{ url_for('tables_hub') }}" class="list-group-item list-group-item-action px-1 text-secondary">
+                    <i class="bi bi-table me-1"></i>Всі таблиці
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-1"></i> Останні перевезення</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-2" style="font-size: 0.8rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-1">#</th>
+                            <th class="px-1">Клієнт</th>
+                            <th class="px-1">Водій</th>
+                            <th class="px-1">Дата</th>
+                            <th class="px-1">Сума</th>
+                            <th class="px-1">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in recent_shipments %}
+                        <tr>
+                            <td class="fw-bold px-1">{{ s.shipment_id }}</td>
+                            <td class="px-1">{{ s.customer }}</td>
+                            <td class="px-1">{{ s.driver }}</td>
+                            <td class="px-1 text-nowrap">{{ s.start_date }}</td>
+                            <td class="fw-semibold px-1 text-nowrap">{{ "%.0f"|format(s.price) }} ₴</td>
+                            <td class="px-1 text-nowrap">
+                                {% if s.status == 'Доставлено' %}
+                                    <span class="badge bg-success">{{ s.status }}</span>
+                                {% elif s.status == 'В дорозі' %}
+                                    <span class="badge bg-info text-dark">{{ s.status }}</span>
+                                {% elif s.status == 'Скасовано' %}
+                                    <span class="badge bg-danger">{{ s.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-primary">{{ s.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <a href="{{ url_for('table_view', table_name='shipments') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-eye"></i> Переглянути всі
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-primary me-1"></i> Виручка по місяцях</h6>
+            <div id="homeRevenueChart"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var options = {
+        chart: { type: 'line', height: 270, toolbar: { show: false } },
+        series: [{ name: 'Виручка (грн)', data: {{ revenues | tojson }} }],
+        xaxis: { categories: {{ months | tojson }} },
+        stroke: { curve: 'smooth', width: 3 },
+        colors: ['#0d6efd'],
+        dataLabels: { enabled: true, style: { fontSize: '10px' } },
+        yaxis: { labels: { formatter: function (val) { return val.toFixed(0); } } }
+    };
+    new ApexCharts(document.querySelector("#homeRevenueChart"), options).render();
+});
+</script>
+{% endblock %}
